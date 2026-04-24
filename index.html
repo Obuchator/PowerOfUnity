@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Тест: Командное взаимодействие между подразделениями</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a4a6e 0%, #0e2a40 100%);
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .test-container {
+            max-width: 700px;
+            width: 100%;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 48px 32px 48px 32px;
+            box-shadow: 0 30px 45px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #1a6b8a;
+            color: white;
+            padding: 26px 24px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.7rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .badge {
+            background: #f0a34b;
+            display: inline-block;
+            border-radius: 40px;
+            padding: 5px 14px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin-top: 12px;
+            color: #1e2a2f;
+        }
+
+        .quiz-body {
+            padding: 28px 24px 32px;
+        }
+
+        .progress-area {
+            margin-bottom: 28px;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1a6b8a;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar-bg {
+            background: #e2e8f0;
+            border-radius: 30px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #f0a34b;
+            width: 0%;
+            height: 100%;
+            border-radius: 30px;
+            transition: width 0.25s;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            line-height: 1.35;
+            margin-bottom: 24px;
+            color: #1a3a4f;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .option {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 60px;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .option:hover {
+            background: #eef4ff;
+            border-color: #f0a34b;
+        }
+
+        input[type="radio"] {
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border: 2px solid #7c8f9c;
+            border-radius: 50%;
+            cursor: pointer;
+            background: white;
+        }
+
+        input[type="radio"]:checked {
+            background: #1a6b8a;
+            border-color: #1a6b8a;
+            box-shadow: inset 0 0 0 3px white;
+        }
+
+        .option label {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #1e2a3f;
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .next-btn {
+            background: #1a6b8a;
+            width: 100%;
+            border: none;
+            padding: 16px;
+            border-radius: 60px;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .next-btn:active {
+            transform: scale(0.97);
+        }
+
+        .next-btn.disabled {
+            background: #a8bbc9;
+            cursor: not-allowed;
+        }
+
+        .result-box {
+            background: #f0f6fa;
+            border-radius: 32px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .score-circle {
+            font-size: 3rem;
+            font-weight: 800;
+            background: #1a6b8a;
+            color: white;
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 12px 0;
+        }
+
+        .competence-list {
+            text-align: left;
+            background: white;
+            border-radius: 24px;
+            padding: 18px;
+            margin: 20px 0;
+        }
+
+        .feedback-per-question {
+            text-align: left;
+            background: white;
+            border-radius: 24px;
+            padding: 18px;
+            margin: 20px 0;
+            max-height: 450px;
+            overflow-y: auto;
+        }
+
+        .feedback-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #e0eef5;
+        }
+
+        .feedback-item:last-child {
+            border-bottom: none;
+        }
+
+        .feedback-q {
+            font-weight: 700;
+            color: #1a6b8a;
+            margin-bottom: 6px;
+        }
+
+        .feedback-answer {
+            font-size: 0.9rem;
+            color: #4a5568;
+        }
+
+        .feedback-comment {
+            margin-top: 6px;
+            font-size: 0.85rem;
+            padding: 8px 12px;
+            border-radius: 16px;
+        }
+
+        .feedback-comment.good {
+            background: #e6f7ec;
+            color: #2e7d32;
+        }
+
+        .feedback-comment.warning {
+            background: #fff3e0;
+            color: #b95f1a;
+        }
+
+        button.restart {
+            background: #f0a34b;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: bold;
+            margin-top: 16px;
+            cursor: pointer;
+            color: #1e2a1f;
+            font-size: 1rem;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 16px;
+            color: #6e8ba0;
+            border-top: 1px solid #e0eef5;
+        }
+
+        @media (max-width: 550px) {
+            .quiz-body {
+                padding: 20px 16px 28px;
+            }
+            .question-text {
+                font-size: 1.2rem;
+            }
+            .option {
+                padding: 10px 12px;
+            }
+            .option label {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="test-container" id="app">
+    <div class="header">
+        <h1>🤝 Кросс-функциональное взаимодействие</h1>
+        <p>Диагностика навыков командной работы между подразделениями</p>
+        <div class="badge">📋 перед тренингом по командному взаимодействию</div>
+    </div>
+    <div class="quiz-body" id="quizBody"></div>
+</div>
+
+<script>
+    const QUESTIONS = [
+        { text: "Я хорошо понимаю, какие задачи решают соседние отделы, и как моя работа влияет на их успех.",
+          lowFeedback: "🧩 Без понимания работы смежных отделов вы действуете вслепую, что ведёт к конфликтам и сбоям. Тренинг: карта взаимодействия и «день в другом отделе» помогут.",
+          midFeedback: "🗺️ Частичное понимание есть, но возможны сюрпризы. Совет: изучите процессы соседей — это снизит трения и повысит общую эффективность.",
+          highFeedback: "🏆 Отличное системное мышление! Вы видите компанию как единый организм — ключ к эффективному межведомственному взаимодействию." },
+        { text: "Когда возникает проблема на стыке двух подразделений, я ищу решение вместе с коллегами из другого отдела, а не жду, что «это их зона ответственности».",
+          lowFeedback: "⚠️ Перекладывание ответственности на стыках — главная причина простоев и потери времени. Тренинг: техники совместного решения проблем.",
+          midFeedback: "🔄 Иногда включаетесь, иногда ждёте. Важно брать инициативу на стыках — именно там рождаются инновации и укрепляется доверие.",
+          highFeedback: "🤝 Вы — мостостроитель. Любой стык вы превращаете в зону сотрудничества. Это редкий и ценный талант." },
+        { text: "В конфликте между отделами я ориентируюсь на интересы компании в целом, а не на защиту «чести своего подразделения».",
+          lowFeedback: "⚔️ Внутренние войны истощают компанию и демотивируют сотрудников. Тренинг: как отделить интересы дела от амбиций отдела.",
+          midFeedback: "🎭 Иногда вы за общий результат, иногда — за свой отдел. Тренинг поможет укрепить рефлекс мыслить уровнем компании.",
+          highFeedback: "🌟 Вы мыслите уровнем выше. Компания для вас — единая команда. Это лидерское качество высшего порядка." },
+        { text: "Я регулярно делюсь полезной информацией с коллегами из других отделов, даже если меня об этом прямо не просили.",
+          lowFeedback: "📭 Информационная изоляция ведёт к ошибкам, дублированию работы и потерянным возможностям. Тренинг: культура проактивного sharing'а.",
+          midFeedback: "📬 Иногда делитесь, иногда нет. Внедрите привычку спрашивать себя: «Что я знаю, что может помочь соседнему отделу?»",
+          highFeedback: "💎 Вы — информационный хаб. Ваша открытость ускоряет работу всей компании. Продолжайте в том же духе!" },
+        { text: "Когда другой отдел обращается ко мне с запросом, я отвечаю оперативно, даже если это не входит в мои непосредственные KPI.",
+          lowFeedback: "🐌 Медленные ответы на кросс-запросы парализуют работу и создают репутацию ненадёжного партнёра. Тренинг: SLA между отделами.",
+          midFeedback: "⏱️ Отвечаете, но не всегда быстро. Согласуйте реалистичные сроки с соседями и старайтесь их соблюдать — это укрепит доверие.",
+          highFeedback: "⚡ Ваша оперативность создаёт репутацию надёжного партнёра. Это бесценный актив в кросс-функциональной работе." },
+        { text: "У меня есть личные рабочие контакты с ключевыми сотрудниками смежных подразделений, и я могу быстро решить вопрос через «человеческий канал».",
+          lowFeedback: "🕴️ Без горизонтальных связей любой вопрос идёт через начальников — медленно, бюрократично и с искажениями. Тренинг: нетворкинг внутри компании.",
+          midFeedback: "🤝 Несколько контактов есть, но сеть узкая. Расширяйте круг общения с коллегами из других отделов — это ускорит решение многих вопросов.",
+          highFeedback: "🌐 Вы — человек-связь. Ваша сеть контактов ускоряет решение любых вопросов. Это суперсила в большой компании." },
+        { text: "Я понимаю, что «победа» моего отдела в ущерб другому отделу — это проигрыш всей компании.",
+          lowFeedback: "🏴‍☠️ Игра с нулевой суммой внутри компании убивает общий результат и создаёт токсичную среду. Тренинг: системное мышление и общие KPI.",
+          midFeedback: "⚖️ Иногда кажется, что «наши важнее». Тренинг поможет перейти к мышлению «одна команда, один результат».",
+          highFeedback: "🎯 Вы — настоящий командный игрок. Вы твёрдо знаете: успех компании = успех каждого отдела и каждого сотрудника." },
+        { text: "Перед тем как запустить процесс, который затронет другой отдел, я предупреждаю их заранее и согласовываю сроки.",
+          lowFeedback: "💣 Сюрпризы для другого отдела — это конфликты, авралы и срыв дедлайнов. Тренинг: культура предупреждения и согласования.",
+          midFeedback: "📢 Иногда предупреждаете, иногда нет. Внедрите правило: любой кросс-процесс начинается с уведомления вовлечённых сторон.",
+          highFeedback: "⏰ Ваша проактивность создаёт предсказуемость и спокойствие. Коллеги из других отделов вам искренне благодарны." },
+        { text: "Я не перекладываю вину на смежный отдел, если произошёл сбой на стыке процессов — мы разбираем корневую причину вместе.",
+          lowFeedback: "👎 Поиск виноватых вместо причин разрушает доверие и мешает учиться на ошибках. Тренинг: метод «5 почему» и культура без обвинений.",
+          midFeedback: "🕵️ Иногда ищете причину, иногда — виноватых. Тренинг закрепит ретроспективный подход, который улучшает процессы.",
+          highFeedback: "🔍 Вы — системный аналитик. Вместо обвинений вы улучшаете процесс. Это признак профессиональной зрелости." },
+        { text: "Достижение общекомандных целей для меня важнее, чем личное признание или похвала моего отдела в ущерб другим.",
+          lowFeedback: "🏆 Излишняя конкуренция внутри компании вредит общему результату и создаёт напряжение. Тренинг: баланс личных и общих целей.",
+          midFeedback: "⚖️ Боретесь между «я и мой отдел» и «мы — компания». Тренинг поможет синхронизировать личные и командные цели.",
+          highFeedback: "🌈 Вы ставите общее выше личного. Это высший уровень командной зрелости. Вы — пример для подражания." }
+    ];
+
+    let answers = new Array(10).fill(null);
+    let currentIndex = 0;
+    let testCompleted = false;
+    const quizBody = document.getElementById('quizBody');
+
+    function saveAnswer(index, val) {
+        if (val >= 1 && val <= 5) answers[index] = val;
+    }
+
+    function getFeedbackForScore(q, score) {
+        if (score <= 2) return { text: q.lowFeedback, type: "warning" };
+        if (score === 3) return { text: q.midFeedback, type: "warning" };
+        return { text: q.highFeedback, type: "good" };
+    }
+
+    function renderQuestion() {
+        if (testCompleted) {
+            renderResult();
+            return;
+        }
+
+        const q = QUESTIONS[currentIndex];
+        const currentAnswer = answers[currentIndex];
+
+        let optionsHtml = '';
+        const labels = ['1 — никогда', '2 — редко', '3 — иногда', '4 — часто', '5 — всегда'];
+        for (let i = 1; i <= 5; i++) {
+            const checked = (currentAnswer === i) ? 'checked' : '';
+            optionsHtml += `
+                <div class="option" data-val="${i}">
+                    <input type="radio" name="team" value="${i}" id="opt_${i}" ${checked}>
+                    <label for="opt_${i}">${i} — ${labels[i-1]}</label>
+                </div>
+            `;
+        }
+
+        const progressPercent = ((currentIndex) / QUESTIONS.length) * 100;
+        const nextBtnText = (currentIndex === 9) ? '📊 Узнать результат' : '➡️ Дальше';
+
+        const html = `
+            <div class="progress-area">
+                <div class="progress-text">
+                    <span>Вопрос ${currentIndex+1} из 10</span>
+                    <span>${Math.round(progressPercent)}%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-fill" style="width: ${progressPercent}%;"></div>
+                </div>
+            </div>
+            <div class="question-text">${currentIndex+1}. ${q.text}</div>
+            <div class="options-list" id="optionsList">
+                ${optionsHtml}
+            </div>
+            <button class="next-btn ${currentAnswer !== null ? '' : 'disabled'}" id="nextBtn">${nextBtnText}</button>
+        `;
+
+        quizBody.innerHTML = html;
+
+        document.querySelectorAll('.option').forEach(opt => {
+            opt.addEventListener('click', () => {
+                const val = parseInt(opt.getAttribute('data-val'), 10);
+                saveAnswer(currentIndex, val);
+                renderQuestion();
+            });
+        });
+
+        const nextBtn = document.getElementById('nextBtn');
+        if (nextBtn) {
+            nextBtn.addEventListener('click', () => {
+                if (answers[currentIndex] === null) return;
+                if (currentIndex === 9) {
+                    testCompleted = true;
+                    renderResult();
+                } else {
+                    currentIndex++;
+                    renderQuestion();
+                }
+            });
+        }
+
+        document.querySelectorAll('input[name="team"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                saveAnswer(currentIndex, parseInt(e.target.value, 10));
+                renderQuestion();
+            });
+        });
+    }
+
+    function computeResults() {
+        let total = 0;
+        for (let i = 0; i < 10; i++) total += (answers[i] !== null ? answers[i] : 1);
+        
+        const bigPicture = (answers[0]||1) + (answers[6]||1) + (answers[9]||1);
+        const proactComm = (answers[3]||1) + (answers[4]||1) + (answers[7]||1);
+        const conflictComp = (answers[1]||1) + (answers[2]||1) + (answers[8]||1);
+        const networks = (answers[5]||1);
+        
+        let level = '';
+        if (total <= 20) level = '🔴 Низкий уровень межведомственного взаимодействия. Вы работаете в изоляции («силосное мышление»). Тренинг критически важен.';
+        else if (total <= 34) level = '🟡 Средний уровень. Вы взаимодействуете, но часто по необходимости, а не проактивно. Тренинг поможет перейти от терпимости к партнёрству.';
+        else if (total <= 44) level = '🟢 Высокий уровень. Вы хороший кросс-функциональный игрок. Тренинг даст инструменты для лидерства в межведомственных проектах.';
+        else level = '⭐ Очень высокий уровень. Вы системно мыслите и строите мосты между отделами. Вы — пример для команды.';
+        
+        return { total, level, bigPicture, proactComm, conflictComp, networks };
+    }
+
+    function renderResult() {
+        const res = computeResults();
+        
+        let feedbackDetails = '';
+        for (let i = 0; i < QUESTIONS.length; i++) {
+            const score = answers[i] !== null ? answers[i] : 1;
+            const fb = getFeedbackForScore(QUESTIONS[i], score);
+            const scoreText = score === 1 ? 'никогда' : score === 2 ? 'редко' : score === 3 ? 'иногда' : score === 4 ? 'часто' : 'всегда';
+            feedbackDetails += `
+                <div class="feedback-item">
+                    <div class="feedback-q">${i+1}. ${QUESTIONS[i].text}</div>
+                    <div class="feedback-answer">📊 Ваш ответ: ${score} — ${scoreText}</div>
+                    <div class="feedback-comment ${fb.type}">💡 ${fb.text}</div>
+                </div>
+            `;
+        }
+        
+        const compHtml = `
+            <div class="competence-list">
+                <p>🎯 <strong>Понимание общей картины</strong> (вопросы 1,7,10) — ${res.bigPicture}/15 баллов</p>
+                <p>📢 <strong>Проактивная коммуникация</strong> (вопросы 4,5,8) — ${res.proactComm}/15 баллов</p>
+                <p>🛠️ <strong>Конфликтная компетентность</strong> (вопросы 2,3,9) — ${res.conflictComp}/15 баллов</p>
+                <p>🤝 <strong>Горизонтальные связи</strong> (вопрос 6) — ${res.networks}/5 баллов</p>
+                <hr style="margin: 12px 0;">
+                <p>💡 <strong>Ваша зона роста:</strong> компонент с наименьшим баллом — на него стоит обратить внимание на тренинге.</p>
+            </div>
+        `;
+        
+        const html = `
+            <div class="result-box">
+                <h3>📊 Уровень командного взаимодействия</h3>
+                <div class="score-circle">${res.total}</div>
+                <p>из 50 возможных баллов</p>
+                <p style="background:#e1f0f7; padding:12px; border-radius:24px; margin:10px 0;">${res.level}</p>
+                
+                ${compHtml}
+                
+                <div style="margin-top: 20px;">
+                    <button id="toggleFeedbackBtn" style="background:#e1f0f7; border:none; padding:10px 20px; border-radius:40px; font-weight:bold; cursor:pointer; color:#1a6b8a;">📋 Показать обратную связь по всем вопросам</button>
+                </div>
+                
+                <div id="detailedFeedback" style="display:none;" class="feedback-per-question">
+                    <h4 style="margin-bottom: 12px; color:#1a6b8a;">📌 Обратная связь по каждому ответу</h4>
+                    ${feedbackDetails}
+                </div>
+                
+                <button class="restart" id="restartBtn">🔄 Пройти заново</button>
+            </div>
+            <footer>Тренинг по командному взаимодействию поможет укрепить слабые зоны и усилить межведомственное партнёрство.</footer>
+        `;
+        
+        quizBody.innerHTML = html;
+        
+        const toggleBtn = document.getElementById('toggleFeedbackBtn');
+        const feedbackDiv = document.getElementById('detailedFeedback');
+        if (toggleBtn && feedbackDiv) {
+            toggleBtn.addEventListener('click', () => {
+                if (feedbackDiv.style.display === 'none') {
+                    feedbackDiv.style.display = 'block';
+                    toggleBtn.textContent = '🙈 Скрыть обратную связь';
+                } else {
+                    feedbackDiv.style.display = 'none';
+                    toggleBtn.textContent = '📋 Показать обратную связь по всем вопросам';
+                }
+            });
+        }
+        
+        const restartBtn = document.getElementById('restartBtn');
+        if (restartBtn) {
+            restartBtn.addEventListener('click', () => {
+                answers = new Array(10).fill(null);
+                currentIndex = 0;
+                testCompleted = false;
+                renderQuestion();
+            });
+        }
+    }
+
+    renderQuestion();
+</script>
+</body>
+</html>
